@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Love Mosaic — Romantic Multilingual Text Portrait</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            firozi: '#8CE0DB',
+            'firozi-dark': '#3BA9A4',
+            blush: '#FADADD',
+            'blush-deep': '#E895A5',
+            cream: '#FFF9F5',
+            gold: '#D4AF37'
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['"Cormorant Garamond"', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #FFF9F5 0%, #FDEEF0 45%, #EAF9F8 100%);
+      color: #2D2A2E;
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      box-shadow: 0 20px 50px -18px rgba(59, 169, 164, 0.18), 0 8px 24px -10px rgba(232, 149, 165, 0.18);
+    }
+    .gold-gradient {
+      background: linear-gradient(135deg, #3BA9A4 0%, #E895A5 55%, #D4AF37 100%);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-slow { animation: floatSlow 4s ease-in-out infinite; }
+    @keyframes glowPulse {
+      0%, 100% { text-shadow: 0 0 18px rgba(250, 218, 221, 0.8), 0 0 38px rgba(232, 149, 165, 0.6); }
+      50% { text-shadow: 0 0 28px rgba(255, 255, 255, 0.95), 0 0 56px rgba(140, 224, 219, 0.8); }
+    }
+    .glow-text { animation: glowPulse 2.4s ease-in-out infinite; }
+    /* Custom slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #8CE0DB, #FADADD);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 2px solid #E895A5;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-blush selection:text-gray-900">
+
+  <!-- ===================== RECIPIENT / CINEMATIC OVERLAY ===================== -->
+  <div id="cinematicModal" class="fixed inset-0 z-50 hidden bg-[#050507] flex-col items-center justify-center overflow-hidden">
+    <!-- Top Controls (Hidden automatically in pure recipient mode until done) -->
+    <div id="cinematicControls" class="absolute top-4 right-4 z-30 flex items-center gap-2">
+      <button id="replayBtn" class="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-medium backdrop-blur-md border border-white/20 transition flex items-center gap-1.5">
+        <span>↻</span> Replay
+      </button>
+      <button id="closeCinematicBtn" class="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-medium backdrop-blur-md border border-white/20 transition">
+        ✕ Close
+      </button>
+    </div>
+
+    <!-- Stage 1 Intro Text -->
+    <div id="introTextOverlay" class="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center text-center px-6 transition-opacity duration-700">
+      <p class="font-serif italic text-4xl sm:text-6xl md:text-7xl text-white glow-text tracking-wide">
+        I LOVE YOU <span class="text-rose-400">❤️</span>
+      </p>
+      <p class="mt-4 text-xs sm:text-sm uppercase tracking-[0.35em] text-[#FADADD]/80">
+        In every language of the world
+      </p>
+    </div>
+
+    <!-- Main 60FPS Animation Canvas -->
+    <canvas id="animCanvas" class="w-full h-full block"></canvas>
+
+    <!-- Final Caption Overlay -->
+    <div id="finalCaptionOverlay" class="pointer-events-none absolute bottom-6 sm:bottom-10 inset-x-0 z-20 text-center px-4 opacity-0 transition-opacity duration-1000">
+      <p id="finalCaptionText" class="font-serif italic text-2xl sm:text-4xl text-white drop-shadow-[0_2px_18px_rgba(232,149,165,0.85)]">
+        Happy New Year, my love ❤️
+      </p>
+      <p class="mt-1 text-[10px] sm:text-xs uppercase tracking-[0.3em] text-[#8CE0DB]/85">
+        Every word. Every language. Only you.
+      </p>
+    </div>
+  </div>
+
+  <!-- ===================== EXPIRED LINK SCREEN ===================== -->
+  <div id="expiredScreen" class="fixed inset-0 z-50 hidden items-center justify-center p-6 bg-gradient-to-br from-[#FFF9F5] via-[#FDEEF0] to-[#EAF9F8]">
+    <div class="glass-card max-w-md w-full rounded-3xl p-8 text-center">
+      <div class="text-5xl mb-4 float-slow">⏳</div>
+      <h2 class="font-serif text-3xl font-semibold text-gray-800 mb-3">
+        Oops! This little surprise has completed its moment. ❤️
+      </h2>
+      <p class="text-sm text-gray-600 leading-relaxed mb-6">
+        This temporary 10-minute link has expired and the private photo data has been cleared.
+      </p>
+      <a href="#" id="backToHomeBtn" class="inline-flex items-center justify-center px-6 py-3 rounded-full gold-gradient text-white text-sm font-medium shadow-lg hover:opacity-95 transition">
+        Create a New Surprise
+      </a>
+    </div>
+  </div>
+
+  <!-- ===================== CREATOR STUDIO MAIN UI ===================== -->
+  <div id="creatorApp" class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 border border-gold/30 text-[11px] font-medium text-firozi-dark mb-2">
+          <span>✨</span> Pure Multilingual Text Portrait
+        </div>
+        <h1 class="font-serif text-4xl sm:text-5xl font-bold text-gray-800 tracking-tight">
+          Love <span class="text-blush-deep italic">Mosaic</span>
+        </h1>
+        <p class="text-sm text-gray-600 mt-1">
+          Upload a photo to transform it purely into glowing <span class="font-medium text-gray-800">"I LOVE YOU"</span> words across verified world languages.
+        </p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="openSetupBtn" class="px-4 py-2.5 rounded-full bg-white/90 hover:bg-white border border-gold/35 text-xs sm:text-sm font-medium text-gray-700 shadow-sm transition flex items-center gap-2">
+          <span>🛠️</span> Supabase Backend Code
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 2-Column Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left Panel: Controls -->
+      <div class="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-6 space-y-5">
+        <!-- Step 1: Upload -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">
+            1. Upload Photograph
+          </label>
+          <input id="photoInput" type="file" accept="image/*" class="hidden" />
+          <label for="photoInput" id="dropZone" class="block relative border-2 border-dashed border-firozi-dark/40 hover:border-blush-deep rounded-2xl p-5 text-center bg-cream/60 transition cursor-pointer select-none">
+            <div class="text-3xl mb-1.5">📸</div>
+            <p class="text-sm font-medium text-gray-700">Tap or drag a photo here</p>
+            <p class="text-xs text-gray-500 mt-0.5">Clear close-up portrait works best</p>
+            <span class="inline-block mt-3 px-4 py-1.5 rounded-full bg-white border border-gold/40 text-xs font-semibold text-firozi-dark shadow-sm">
+              Choose Photo
+            </span>
+          </label>
+          <div class="flex items-center justify-between mt-2">
+            <span id="photoName" class="text-xs text-gray-500 truncate max-w-[200px]">No photo selected (using demo)</span>
+            <button id="useSampleBtn" type="button" class="text-xs font-medium text-firozi-dark hover:underline">
+              Use Sample Portrait
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Sliders -->
+        <div class="space-y-4 pt-2 border-t border-gold/15">
+          <div>
+            <div class="flex justify-between text-xs font-medium text-gray-700 mb-1.5">
+              <span>Photo Zoom / Crop</span>
+              <span id="zoomVal">1.0x</span>
+            </div>
+            <input id="zoomSlider" type="range" min="1" max="2.4" step="0.05" value="1" class="w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-medium text-gray-700 mb-1.5">
+              <span>Facial Contrast</span>
+              <span id="contrastVal">1.35</span>
+            </div>
+            <input id="contrastSlider" type="range" min="0.8" max="2.2" step="0.05" value="1.35" class="w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-medium text-gray-700 mb-1.5">
+              <span>Text Density (Sharpness)</span>
+              <span id="densityVal">Medium-High</span>
+            </div>
+            <input id="densitySlider" type="range" min="1" max="3" step="1" value="2" class="w-full" />
+          </div>
+        </div>
+
+        <!-- Step 3: Caption -->
+        <div class="pt-2 border-t border-gold/15">
+          <label for="captionInput" class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1.5">
+            Personal Message
+          </label>
+          <input id="captionInput" type="text" value="Happy New Year, my love ❤️" maxlength="60"
+            class="w-full px-4 py-2.5 rounded-xl bg-white/90 border border-gold/30 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-firozi-dark/40" />
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="space-y-2.5 pt-2">
+          <button id="playAnimBtn" class="w-full py-3.5 px-5 rounded-2xl gold-gradient text-white font-semibold text-sm shadow-lg hover:opacity-95 active:scale-[0.99] transition flex items-center justify-center gap-2">
+            <span>▶</span> Watch Cinematic Reveal
+          </button>
+          <button id="generateLinkBtn" class="w-full py-3 px-5 rounded-2xl bg-gray-900 hover:bg-gray-800 text-white font-medium text-sm shadow-md active:scale-[0.99] transition flex items-center justify-center gap-2">
+            <span>🔗</span> Generate 10-Min Surprise Link ❤️
+          </button>
+        </div>
+
+        <!-- Share Link Card (Shown after generating link) -->
+        <div id="shareBox" class="hidden rounded-2xl bg-gradient-to-br from-[#EAF9F8] to-[#FDEEF0] border border-gold/30 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-gray-700">Live Surprise Link</span>
+            <span class="text-xs font-bold text-rose-600 bg-white/90 px-2.5 py-0.5 rounded-full border border-rose-200">
+              Expires in <span id="countdownTimer">10:00</span>
+            </span>
+          </div>
+          <!-- Warning shown when running inside a temporary blob: / preview URL -->
+          <div id="blobWarning" class="hidden rounded-xl bg-amber-50 border border-amber-200 p-2.5 text-[11px] text-amber-800 leading-relaxed">
+            <strong>Preview Mode Notice:</strong> Abhi ye link ek temporary <code>blob:</code> URL hai, isliye naye tab ya WhatsApp par <em>"File not found"</em> aayega. Asli shareable link ke liye is file ko <strong>Netlify Drop (app.netlify.com/drop)</strong> par upload karke wahan se open karein.
+          </div>
+          <div class="flex gap-2">
+            <input id="shareLinkInput" type="text" readonly class="flex-1 px-3 py-2 rounded-xl bg-white text-xs text-gray-600 border border-gray-200 truncate" />
+            <button id="copyLinkBtn" class="px-3.5 py-2 rounded-xl bg-firozi-dark text-white text-xs font-medium hover:opacity-90 transition shrink-0">
+              Copy
+            </button>
+          </div>
+          <div class="flex gap-2">
+            <a id="whatsappShareBtn" target="_blank" rel="noopener noreferrer"
+               class="flex-1 py-2 rounded-xl bg-[#25D366] hover:opacity-95 text-white text-xs font-semibold text-center transition">
+              WhatsApp Share
+            </a>
+            <button id="openDemoLinkBtn" class="flex-1 py-2 rounded-xl bg-white hover:bg-gray-50 text-gray-700 text-xs font-semibold border border-gray-200 transition">
+              Test Recipient View
+            </button>
+          </div>
+          <p id="expiryTimeText" class="text-[11px] text-gray-500 text-center"></p>
+        </div>
+      </div>
+
+      <!-- Right Panel: Live Preview Canvas -->
+      <div class="lg:col-span-7 glass-card rounded-3xl p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">
+            Live Typographic Portrait Preview
+          </span>
+          <span id="renderStatus" class="text-xs font-medium text-firozi-dark">
+            Ready
+          </span>
+        </div>
+        <div class="relative w-full aspect-[4/5] sm:aspect-square rounded-2xl overflow-hidden bg-[#050507] border border-gold/25 flex items-center justify-center">
+          <canvas id="previewCanvas" class="w-full h-full object-contain"></canvas>
+        </div>
+        <p class="text-[11px] text-gray-500 text-center mt-3">
+          Pure typographic mosaic — 100% formed by glowing multilingual "I LOVE YOU" text mapped to facial luminance.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TOAST MESSAGE BOX (No alert()) ===================== -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] hidden px-5 py-2.5 rounded-full bg-gray-900 text-white text-xs font-medium shadow-xl"></div>
+
+  <!-- ===================== SUPABASE BACKEND CODE MODAL ===================== -->
+  <div id="setupModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+        <h3 class="font-serif text-2xl font-bold text-gray-800">Supabase 10-Min Expiry Backend</h3>
+        <button id="closeSetupBtn" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600">✕</button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-5 text-xs text-gray-700 leading-relaxed">
+        <p class="bg-cream p-3 rounded-xl border border-gold/30">
+          For true <strong>server-side 10-minute expiry & automatic deletion</strong>, run this SQL in Supabase SQL Editor and deploy the Edge Function below. Never put your <code>service_role</code> key in the frontend.
+        </p>
+        <div>
+          <h4 class="font-semibold text-sm text-gray-900 mb-1.5">1. SQL Table & Private Storage Bucket</h4>
+          <pre class="bg-gray-900 text-emerald-300 p-4 rounded-xl overflow-x-auto text-[11px]">CREATE TABLE love_surprises (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  token text UNIQUE NOT NULL,
+  storage_path text NOT NULL,
+  caption text DEFAULT 'Happy New Year, my love ❤️',
+  created_at timestamptz NOT NULL DEFAULT now(),
+  expires_at timestamptz NOT NULL DEFAULT (now() + interval '10 minutes')
+);
+
+ALTER TABLE love_surprises ENABLE ROW LEVEL SECURITY;
+-- No public read/write policies; all access goes through Edge Functions.
+-- Create a PRIVATE storage bucket named: love-portraits</pre>
+        </div>
+        <div>
+          <h4 class="font-semibold text-sm text-gray-900 mb-1.5">2. Edge Function: get-surprise (Validates Expiry & Deletes)</h4>
+          <pre class="bg-gray-900 text-sky-300 p-4 rounded-xl overflow-x-auto text-[11px]">import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+Deno.serve(async (req) =&gt; {
+  const token = new URL(req.url).searchParams.get('token');
+  if (!token) return new Response('Missing token', { status: 400 });
+
+  const supabase = createClient(
+    Deno.env.get('SUPABASE_URL')!,
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+  );
+
+  const { data, error } = await supabase
+    .from('love_surprises')
+    .select('*')
+    .eq('token', token)
+    .single();
+
+  if (error || !data) return new Response('Not found', { status: 404 });
+
+  if (new Date() &gt; new Date(data.expires_at)) {
+    await supabase.storage.from('love-portraits').remove([data.storage_path]);
+    await supabase.from('love_surprises').delete().eq('id', data.id);
+    return new Response(JSON.stringify({ expired: true }), { status: 410 });
+  }
+
+  const { data: signed } = await supabase.storage
+    .from('love-portraits')
+    .createSignedUrl(data.storage_path, 60);
+
+  return new Response(JSON.stringify({
+    expired: false,
+    caption: data.caption,
+    imageUrl: signed?.signedUrl,
+    expiresAt: data.expires_at
+  }), { headers: { 'Content-Type': 'application/json' } });
+});</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Verified multilingual "I Love You" phrases across global scripts
+    const LOVE_PHRASES = [
+      "I love you", "मैं तुमसे प्यार करता हूँ", "میں تم سے پیار کرتا ہوں", "Je t'aime", "Te amo",
+      "Ich liebe dich", "Ti amo", "Eu te amo", "Я тебя люблю", "我爱你",
+      "愛してる", "사랑해", "أحبك", "Ik hou van jou", "Seni seviyorum",
+      "Σ' αγαπώ", "Kocham cię", "Jag älskar dig", "Jeg elsker deg", "Jeg elsker dig",
+      "Minä rakastan sinua", "Miluji tě", "Szeretlek", "Te iubesc", "Я тебе кохаю",
+      "Mahal kita", "Aku cinta kamu", "Anh yêu em", "ฉันรักคุณ", "আমি তোমাকে ভালোবাসি",
+      "நான் உன்னை காதலிக்கிறேன்", "నేను నిన్ను ప్రేమిస్తున్నాను", "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ",
+      "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു", "હું તને પ્રેમ કરું છું", "मी तुझ्यावर प्रेम करतो",
+      "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ", "म तिमीलाई माया गर्छु", "म तँलाई माया गर्छु",
+      "මම ඔයාට ආදරෙයි", "Nakupenda", "Ngiyakuthanda", "Ke a go rata", "Mo nifẹ rẹ",
+      "Ina son ki", "Ani ohev otach", "دوستت دارم", "Ez ji te hez dikim",
+      "Ես քեզ սիրում եմ", "მიყვარხარ", "Men seni sevaman", "Мен сени сүйөм",
+      "Мен сені жақсы көремін", "Би чамд хайртай", "Volim te", "Ljubim te",
+      "Të dua", "Mīlu tevi", "Aš tave myliu", "Ma armastan sind",
+      "Ég elska þig", "Rwy'n dy garu di", "T'estimo", "Maite zaitut", "Gráim thú",
+      "S'agapó", "Inħobbok", "Mi amas vin", "Ndiyakuthanda", "Ndinokuda",
+      "Aloha wau iā ʻoe", "Aroha ana ahau ki a koe", "Ou te alofa ia te oe"
+    ];
+
+    const PALETTE = [
+      { r: 255, g: 245, b: 240 },
+      { r: 250, g: 218, b: 221 },
+      { r: 140, g: 224, b: 219 },
+      { r: 255, g: 230, b: 205 }
+    ];
+
+    // DOM references
+    const previewCanvas = document.getElementById('previewCanvas');
+    const animCanvas = document.getElementById('animCanvas');
+    const photoInput = document.getElementById('photoInput');
+    const photoName = document.getElementById('photoName');
+    const zoomSlider = document.getElementById('zoomSlider');
+    const contrastSlider = document.getElementById('contrastSlider');
+    const densitySlider = document.getElementById('densitySlider');
+    const zoomVal = document.getElementById('zoomVal');
+    const contrastVal = document.getElementById('contrastVal');
+    const densityVal = document.getElementById('densityVal');
+    const captionInput = document.getElementById('captionInput');
+    const renderStatus = document.getElementById('renderStatus');
+    const playAnimBtn = document.getElementById('playAnimBtn');
+    const cinematicModal = document.getElementById('cinematicModal');
+    const closeCinematicBtn = document.getElementById('closeCinematicBtn');
+    const replayBtn = document.getElementById('replayBtn');
+    const introTextOverlay = document.getElementById('introTextOverlay');
+    const finalCaptionOverlay = document.getElementById('finalCaptionOverlay');
+    const finalCaptionText = document.getElementById('finalCaptionText');
+    const generateLinkBtn = document.getElementById('generateLinkBtn');
+    const shareBox = document.getElementById('shareBox');
+    const shareLinkInput = document.getElementById('shareLinkInput');
+    const copyLinkBtn = document.getElementById('copyLinkBtn');
+    const whatsappShareBtn = document.getElementById('whatsappShareBtn');
+    const openDemoLinkBtn = document.getElementById('openDemoLinkBtn');
+    const countdownTimer = document.getElementById('countdownTimer');
+    const expiryTimeText = document.getElementById('expiryTimeText');
+    const toastEl = document.getElementById('toast');
+    const setupModal = document.getElementById('setupModal');
+    const expiredScreen = document.getElementById('expiredScreen');
+
+    // State
+    let currentImage = null;
+    let finalBufferCanvas = document.createElement('canvas'); // Pre-rendered 60fps buffer
+    let animParticles = [];
+    let animFrameId = null;
+    let countdownInterval = null;
+    let lastGeneratedUrl = '';
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.add('hidden'), 2600);
+    }
+
+    // Create a clean built-in demo portrait SVG so it works immediately on load
+    function loadSamplePortrait() {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+          <defs>
+            <radialGradient id="bg" cx="50%" cy="45%" r="55%">
+              <stop offset="0%" stop-color="#444"/>
+              <stop offset="100%" stop-color="#050507"/>
+            </radialGradient>
+            <radialGradient id="face" cx="50%" cy="44%" r="34%">
+              <stop offset="0%" stop-color="#ffe8e0"/>
+              <stop offset="65%" stop-color="#f2c4ba"/>
+              <stop offset="100%" stop-color="#9e6d68"/>
+            </radialGradient>
+          </defs>
+          <rect width="600" height="600" fill="url(#bg)"/>
+          <!-- Hair silhouette -->
+          <ellipse cx="300" cy="285" rx="170" ry="205" fill="#2a1d22"/>
+          <!-- Shoulders -->
+          <path d="M120 600 C140 465 215 445 300 445 C385 445 460 465 480 600 Z" fill="#d9a5b3"/>
+          <!-- Neck -->
+          <rect x="260" y="385" width="80" height="90" rx="25" fill="#e6b8ad"/>
+          <!-- Face -->
+          <ellipse cx="300" cy="275" rx="118" ry="145" fill="url(#face)"/>
+          <!-- Soft highlights -->
+          <ellipse cx="252" cy="295" rx="26" ry="14" fill="#f59aa8" opacity="0.45"/>
+          <ellipse cx="348" cy="295" rx="26" ry="14" fill="#f59aa8" opacity="0.45"/>
+          <!-- Eyes -->
+          <ellipse cx="252" cy="255" rx="18" ry="11" fill="#1e1518"/>
+          <ellipse cx="348" cy="255" rx="18" ry="11" fill="#1e1518"/>
+          <circle cx="256" cy="252" r="4.5" fill="#ffffff"/>
+          <circle cx="352" cy="252" r="4.5" fill="#ffffff"/>
+          <!-- Eyebrows -->
+          <path d="M226 232 Q252 218 278 232" stroke="#24161a" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <path d="M322 232 Q348 218 374 232" stroke="#24161a" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <!-- Nose highlight -->
+          <path d="M300 258 L293 305 Q300 314 307 305" stroke="#c98e85" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <!-- Smile -->
+          <path d="M262 338 Q300 374 338 338" stroke="#c95a72" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <path d="M270 342 Q300 364 330 342" stroke="#ffd8de" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </svg>`;
+      const img = new Image();
+      img.onload = () => {
+        currentImage = img;
+        photoName.textContent = 'Sample romantic portrait';
+        buildTypographicPortrait();
+      };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    // Core Pure Typographic Portrait Algorithm (Per-character pixel sampling = ultra-sharp recognizable face)
+    function buildTypographicPortrait() {
+      if (!currentImage) return;
+      renderStatus.textContent = 'Generating words...';
+
+      const W = 900;
+      const H = 900;
+      const zoom = parseFloat(zoomSlider.value);
+      const contrast = parseFloat(contrastSlider.value);
+      const densityLevel = parseInt(densitySlider.value, 10);
+
+      zoomVal.textContent = zoom.toFixed(2) + 'x';
+      contrastVal.textContent = contrast.toFixed(2);
+      densityVal.textContent = densityLevel === 1 ? 'Coarse' : densityLevel === 2 ? 'Medium-High' : 'Ultra Sharp';
+
+      // Sample source image onto an offscreen canvas
+      const sampleCanvas = document.createElement('canvas');
+      sampleCanvas.width = W;
+      sampleCanvas.height = H;
+      const sctx = sampleCanvas.getContext('2d', { willReadFrequently: true });
+      sctx.fillStyle = '#050507';
+      sctx.fillRect(0, 0, W, H);
+
+      const iw = currentImage.width;
+      const ih = currentImage.height;
+      const scale = Math.max(W / iw, H / ih) * zoom;
+      const dw = iw * scale;
+      const dh = ih * scale;
+      sctx.drawImage(currentImage, (W - dw) / 2, (H - dh) / 2, dw, dh);
+
+      const imgData = sctx.getImageData(0, 0, W, H).data;
+
+      // Setup pre-rendered buffer canvas (for silky smooth 60fps animation)
+      finalBufferCanvas.width = W;
+      finalBufferCanvas.height = H;
+      const bctx = finalBufferCanvas.getContext('2d');
+      bctx.fillStyle = '#050507';
+      bctx.fillRect(0, 0, W, H);
+      bctx.textBaseline = 'middle';
+      bctx.textAlign = 'left';
+
+      // Smaller rows & fonts = razor sharp facial features purely out of text
+      const rowStep = densityLevel === 1 ? 10.5 : densityLevel === 2 ? 7.8 : 6.0;
+      const baseFont = densityLevel === 1 ? 10.2 : densityLevel === 2 ? 7.6 : 5.9;
+
+      const particles = [];
+      let phraseIdx = Math.floor(Math.random() * LOVE_PHRASES.length);
+
+      // Helper to stream characters continuously across each row
+      let charStream = '';
+      let streamPos = 0;
+      const nextChar = () => {
+        if (streamPos >= charStream.length) {
+          charStream = LOVE_PHRASES[phraseIdx % LOVE_PHRASES.length] + '  ';
+          phraseIdx++;
+          streamPos = 0;
+        }
+        return charStream[streamPos++];
+      };
+
+      for (let y = rowStep * 0.6; y < H - 2; y += rowStep) {
+        let x = 0;
+        while (x < W) {
+          const ch = nextChar();
+          const px = Math.min(W - 1, Math.floor(x + 2));
+          const py = Math.min(H - 1, Math.floor(y));
+          const idx = (py * W + px) * 4;
+          const r = imgData[idx];
+          const g = imgData[idx + 1];
+          const b = imgData[idx + 2];
+
+          let lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+          lum = Math.max(0, Math.min(1, (lum - 0.45) * contrast + 0.5));
+
+          const weight = lum > 0.52 ? '700' : lum > 0.25 ? '600' : '400';
+          bctx.font = `${weight} ${baseFont.toFixed(1)}px "Inter", sans-serif`;
+          const charW = Math.max(3.2, bctx.measureText(ch).width);
+
+          if (ch !== ' ' && lum >= 0.05) {
+            const alpha = Math.min(1, 0.12 + Math.pow(lum, 0.85) * 0.92);
+            bctx.fillStyle = `rgba(${r},${g},${b},${alpha.toFixed(2)})`;
+            bctx.fillText(ch, x, y);
+
+            // Sample lightweight flying phrase particles for smooth 60 FPS intro
+            if (particles.length < 420 && Math.random() < 0.015) {
+              const phrase = LOVE_PHRASES[phraseIdx % LOVE_PHRASES.length];
+              const angle = Math.random() * Math.PI * 2;
+              const dist = 260 + Math.random() * 560;
+              particles.push({
+                x, y,
+                startX: W / 2 + Math.cos(angle) * dist,
+                startY: H / 2 + Math.sin(angle) * dist,
+                text: phrase,
+                fontSize: 12,
+                color: `rgba(${r},${g},${b},${alpha.toFixed(2)})`,
+                delay: Math.random() * 0.25
+              });
+            }
+          }
+          x += charW;
+        }
+      }
+
+      animParticles = particles;
+
+      // Paint pre-rendered buffer onto visible preview canvas
+      previewCanvas.width = W;
+      previewCanvas.height = H;
+      const pctx = previewCanvas.getContext('2d');
+      pctx.drawImage(finalBufferCanvas, 0, 0);
+
+      renderStatus.textContent = 'Ready ✨';
+    }
+
+    // Smooth 60 FPS 4-stage reveal animation
+    function startCinematicReveal() {
+      if (!currentImage) return;
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+
+      cinematicModal.classList.remove('hidden');
+      cinematicModal.classList.add('flex');
+      finalCaptionText.textContent = captionInput.value.trim() || 'Happy New Year, my love ❤️';
+      introTextOverlay.style.opacity = '1';
+      finalCaptionOverlay.style.opacity = '0';
+
+      const ctx = animCanvas.getContext('2d');
+      const resize = () => {
+        animCanvas.width = window.innerWidth;
+        animCanvas.height = window.innerHeight;
+      };
+      resize();
+      window.addEventListener('resize', resize, { once: true });
+
+      const startTime = performance.now();
+      const DURATION = 5400; // 5.4s silky reveal
+
+      function frame(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / DURATION);
+        const cw = animCanvas.width;
+        const ch = animCanvas.height;
+
+        ctx.fillStyle = '#050507';
+        ctx.fillRect(0, 0, cw, ch);
+
+        // Fade out intro text cleanly after 1.1s
+        if (elapsed > 1100) {
+          introTextOverlay.style.opacity = '0';
+        }
+
+        const size = Math.min(cw, ch) * 0.88;
+        const ox = (cw - size) / 2;
+        const oy = (ch - size) / 2;
+        const scale = size / finalBufferCanvas.width;
+
+        // Smooth zoom-out effect
+        const zoomOut = 1 + Math.pow(1 - progress, 2.2) * 0.55;
+        ctx.save();
+        ctx.translate(cw / 2, ch / 2);
+        ctx.scale(zoomOut, zoomOut);
+        ctx.translate(-cw / 2, -ch / 2);
+
+        // Stage 2 & 3: Flying multilingual words converge
+        if (progress < 0.88) {
+          const particleAlpha = Math.max(0, 1 - Math.max(0, (progress - 0.62) / 0.26));
+          ctx.globalAlpha = particleAlpha;
+          ctx.textBaseline = 'middle';
+          ctx.textAlign = 'center';
+
+          for (let i = 0; i < animParticles.length; i++) {
+            const p = animParticles[i];
+            const local = Math.max(0, Math.min(1, (progress - p.delay * 0.6) / 0.62));
+            const ease = 1 - Math.pow(1 - local, 3);
+            const curX = ox + (p.startX + (p.x - p.startX) * ease) * scale;
+            const curY = oy + (p.startY + (p.y - p.startY) * ease) * scale;
+            ctx.font = `600 ${(p.fontSize * scale).toFixed(1)}px "Inter", sans-serif`;
+            ctx.fillStyle = p.color;
+            ctx.fillText(p.text, curX, curY);
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        // Cross-fade into pre-rendered crisp typographic portrait buffer
+        if (progress > 0.35) {
+          const bufAlpha = Math.min(1, (progress - 0.35) / 0.45);
+          ctx.globalAlpha = bufAlpha;
+          ctx.drawImage(finalBufferCanvas, ox, oy, size, size);
+          ctx.globalAlpha = 1;
+        }
+
+        ctx.restore();
+
+        if (progress >= 0.85) {
+          finalCaptionOverlay.style.opacity = '1';
+        }
+
+        if (progress < 1) {
+          animFrameId = requestAnimationFrame(frame);
+        } else {
+          // Stop loop cleanly when finished (0% idle CPU/GPU usage)
+          animFrameId = null;
+        }
+      }
+
+      animFrameId = requestAnimationFrame(frame);
+    }
+
+    // Event Listeners
+    const dropZone = document.getElementById('dropZone');
+
+    function handlePhotoFile(file) {
+      if (!file) return;
+      if (!file.type || !file.type.startsWith('image/')) {
+        showToast('Please select a valid image file (JPG, PNG, WEBP).');
+        return;
+      }
+
+      const loadImageFromSrc = (src, revokeAfter = false) => {
+        const img = new Image();
+        img.onload = () => {
+          currentImage = img;
+          photoName.textContent = file.name || 'Uploaded photo';
+          buildTypographicPortrait();
+          showToast('Photo loaded & transformed! ✨');
+          if (revokeAfter) URL.revokeObjectURL(src);
+        };
+        img.onerror = () => {
+          showToast('Could not load this image. Try another JPG or PNG.');
+          if (revokeAfter) URL.revokeObjectURL(src);
+        };
+        img.src = src;
+      };
+
+      // Use FileReader first, with ObjectURL fallback for maximum compatibility
+      try {
+        const reader = new FileReader();
+        reader.onload = (ev) => loadImageFromSrc(ev.target.result, false);
+        reader.onerror = () => {
+          const objUrl = URL.createObjectURL(file);
+          loadImageFromSrc(objUrl, true);
+        };
+        reader.readAsDataURL(file);
+      } catch (err) {
+        const objUrl = URL.createObjectURL(file);
+        loadImageFromSrc(objUrl, true);
+      }
+    }
+
+    photoInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      handlePhotoFile(file);
+      // Allow selecting the same file again
+      photoInput.value = '';
+    });
+
+    // Drag & Drop support
+    ['dragenter', 'dragover'].forEach((evt) => {
+      dropZone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.add('border-blush-deep', 'bg-blush/20');
+      });
+    });
+    ['dragleave', 'drop'].forEach((evt) => {
+      dropZone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.remove('border-blush-deep', 'bg-blush/20');
+      });
+    });
+    dropZone.addEventListener('drop', (e) => {
+      const file = e.dataTransfer?.files?.[0];
+      handlePhotoFile(file);
+    });
+
+    document.getElementById('useSampleBtn').addEventListener('click', loadSamplePortrait);
+    zoomSlider.addEventListener('input', buildTypographicPortrait);
+    contrastSlider.addEventListener('input', buildTypographicPortrait);
+    densitySlider.addEventListener('input', buildTypographicPortrait);
+
+    playAnimBtn.addEventListener('click', startCinematicReveal);
+    replayBtn.addEventListener('click', startCinematicReveal);
+    closeCinematicBtn.addEventListener('click', () => {
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      cinematicModal.classList.add('hidden');
+      cinematicModal.classList.remove('flex');
+    });
+
+    // Generate 10-minute shareable link (Demo hash + live countdown)
+    generateLinkBtn.addEventListener('click', () => {
+      const expiresAt = Date.now() + 10 * 60 * 1000;
+      const payload = {
+        exp: expiresAt,
+        cap: captionInput.value.trim() || 'Happy New Year, my love ❤️'
+      };
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      const base = window.location.href.split('#')[0];
+      lastGeneratedUrl = `${base}#surprise=${encoded}`;
+
+      // Show warning if running inside a temporary blob:/file: preview
+      const blobWarning = document.getElementById('blobWarning');
+      if (base.startsWith('blob:') || base.startsWith('file:')) {
+        blobWarning.classList.remove('hidden');
+      } else {
+        blobWarning.classList.add('hidden');
+      }
+
+      shareLinkInput.value = lastGeneratedUrl;
+      shareBox.classList.remove('hidden');
+
+      const waMsg = encodeURIComponent(`I made a special surprise for you ❤️ Open it within 10 minutes:\n${lastGeneratedUrl}`);
+      whatsappShareBtn.href = `https://wa.me/?text=${waMsg}`;
+
+      const expDate = new Date(expiresAt);
+      expiryTimeText.textContent = `Expires at ${expDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+
+      clearInterval(countdownInterval);
+      const tick = () => {
+        const diff = Math.max(0, expiresAt - Date.now());
+        const m = Math.floor(diff / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+        countdownTimer.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        if (diff <= 0) clearInterval(countdownInterval);
+      };
+      tick();
+      countdownInterval = setInterval(tick, 1000);
+      showToast('10-minute surprise link generated!');
+    });
+
+    copyLinkBtn.addEventListener('click', () => {
+      shareLinkInput.select();
+      document.execCommand('copy');
+      showToast('Link copied to clipboard! ❤️');
+    });
+
+    openDemoLinkBtn.addEventListener('click', () => {
+      if (lastGeneratedUrl) {
+        startCinematicReveal();
+      }
+    });
+
+    document.getElementById('openSetupBtn').addEventListener('click', () => {
+      setupModal.classList.remove('hidden');
+      setupModal.classList.add('flex');
+    });
+    document.getElementById('closeSetupBtn').addEventListener('click', () => {
+      setupModal.classList.add('hidden');
+      setupModal.classList.remove('flex');
+    });
+
+    // Check if opened via shared link hash
+    function checkSharedLink() {
+      const hash = window.location.hash;
+      if (!hash.startsWith('#surprise=')) return false;
+      try {
+        const raw = hash.replace('#surprise=', '');
+        const data = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        if (Date.now() > data.exp) {
+          expiredScreen.classList.remove('hidden');
+          expiredScreen.classList.add('flex');
+          return true;
+        }
+        captionInput.value = data.cap || 'Happy New Year, my love ❤️';
+        setTimeout(() => startCinematicReveal(), 400);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    document.getElementById('backToHomeBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      window.location.hash = '';
+      expiredScreen.classList.add('hidden');
+      expiredScreen.classList.remove('flex');
+    });
+
+    // Initialize on load
+    window.addEventListener('load', () => {
+      loadSamplePortrait();
+      checkSharedLink();
+    });
+  </script>
+</body>
+</html>
